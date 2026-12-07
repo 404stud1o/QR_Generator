@@ -823,6 +823,11 @@ html:lang(ja-JP) .lang-select__flag--ja {
   max-width: 760px;
 }
 
+/* The Japanese subtitle runs a little longer; give it room for one line on wide screens */
+html:lang(ja-JP) .hero {
+  max-width: 820px;
+}
+
 .hero h1 {
   font-size: clamp(28px, 3.4vw, 42px);
   font-weight: 600;
