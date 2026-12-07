@@ -99,8 +99,11 @@
   function gradientSpec(opts, n) {
     const c = QUIET + n / 2;
     const half = n / 2;
+    const stops = opts.gradStops.slice().sort(function (a, b) {
+      return a.offset - b.offset;
+    });
     if (opts.gradType === 'radial') {
-      return { type: 'radial', from: opts.gradStart, to: opts.gradEnd, cx: c, cy: c, r: half * Math.SQRT2 };
+      return { type: 'radial', stops: stops, cx: c, cy: c, r: half * Math.SQRT2 };
     }
     const a = opts.gradAngle * Math.PI / 180;
     const cos = Math.cos(a);
@@ -108,8 +111,7 @@
     const len = half * (Math.abs(cos) + Math.abs(sin));
     return {
       type: 'linear',
-      from: opts.gradStart,
-      to: opts.gradEnd,
+      stops: stops,
       x1: c - cos * len,
       y1: c - sin * len,
       x2: c + cos * len,
@@ -275,7 +277,9 @@
       }
       if (!gradientDefined) {
         gradientDefined = true;
-        const stops = '<stop offset="0" stop-color="' + paint.from + '"/><stop offset="1" stop-color="' + paint.to + '"/>';
+        const stops = paint.stops.map(function (st) {
+          return '<stop offset="' + num(st.offset) + '" stop-color="' + st.color + '"/>';
+        }).join('');
         if (paint.type === 'radial') {
           defs.push('<radialGradient id="qrGradient" gradientUnits="userSpaceOnUse" cx="' + num(paint.cx) + '" cy="' + num(paint.cy) + '" r="' + num(paint.r) + '">' + stops + '</radialGradient>');
         } else {
@@ -332,8 +336,9 @@
     } else {
       grad = ctx.createLinearGradient(paint.x1, paint.y1, paint.x2, paint.y2);
     }
-    grad.addColorStop(0, paint.from);
-    grad.addColorStop(1, paint.to);
+    paint.stops.forEach(function (st) {
+      grad.addColorStop(st.offset, st.color);
+    });
     return grad;
   }
 
@@ -390,8 +395,43 @@
     return lines;
   }
 
+  // Multi-stop gradients become a stitching function (FunctionType 3) of linear segments
+  function psGradientFunction(stops) {
+    const pts = stops.map(function (st) {
+      return { offset: Math.min(1, Math.max(0, st.offset)), color: st.color };
+    });
+    if (pts[0].offset > 0) {
+      pts.unshift({ offset: 0, color: pts[0].color });
+    }
+    if (pts[pts.length - 1].offset < 1) {
+      pts.push({ offset: 1, color: pts[pts.length - 1].color });
+    }
+    for (let i = 1; i < pts.length; i++) {
+      if (pts[i].offset <= pts[i - 1].offset) {
+        pts[i].offset = Math.min(1, pts[i - 1].offset + 0.0001);
+      }
+    }
+    const segment = function (a, b) {
+      return '<< /FunctionType 2 /Domain [0 1] /C0 [' + psColor(a.color) + '] /C1 [' + psColor(b.color) + '] /N 1 >>';
+    };
+    if (pts.length === 2) {
+      return segment(pts[0], pts[1]);
+    }
+    const fns = [];
+    const bounds = [];
+    const encode = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      fns.push(segment(pts[i], pts[i + 1]));
+      encode.push('0 1');
+      if (i > 0) {
+        bounds.push(num(pts[i].offset));
+      }
+    }
+    return '<< /FunctionType 3 /Domain [0 1] /Functions [' + fns.join(' ') + '] /Bounds [' + bounds.join(' ') + '] /Encode [' + encode.join(' ') + '] >>';
+  }
+
   function psShading(paint) {
-    const fn = '/Function << /FunctionType 2 /Domain [0 1] /C0 [' + psColor(paint.from) + '] /C1 [' + psColor(paint.to) + '] /N 1 >>';
+    const fn = '/Function ' + psGradientFunction(paint.stops);
     if (paint.type === 'radial') {
       return '<< /ShadingType 3 /ColorSpace /DeviceRGB /Coords [' + [paint.cx, paint.cy, 0, paint.cx, paint.cy, paint.r].map(num).join(' ') + '] ' + fn + ' /Extend [true true] >> shfill';
     }
