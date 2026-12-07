@@ -790,16 +790,21 @@
 
   function syncThemeButton() {
     const dark = Theme.effective() === 'dark';
-    $('themeIcon').textContent = dark ? 'light_mode' : 'dark_mode';
+    $('themeButton').setAttribute('aria-checked', dark ? 'true' : 'false');
     const label = t(dark ? 'theme.toLight' : 'theme.toDark');
     $('themeButton').setAttribute('title', label);
-    $('themeButton').setAttribute('aria-label', label);
   }
 
   $('themeButton').addEventListener('click', function () {
     Theme.toggle();
   });
   Theme.onChange(syncThemeButton);
+  // Only animate the switch after first paint, so it doesn't slide in on every load
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      $('themeButton').classList.add('theme-toggle--animate');
+    });
+  });
 
   // Language
 
@@ -821,6 +826,17 @@
     I18N.set(e.target.value);
   });
   I18N.onChange(syncLanguageUI);
+
+  // Block right-click and drag on the 404 Studio logo
+
+  document.querySelectorAll('.protected-logo').forEach(function (el) {
+    el.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+    });
+    el.addEventListener('dragstart', function (e) {
+      e.preventDefault();
+    });
+  });
 
   // Footer year follows the last deploy (GitHub Pages sends Last-Modified)
 

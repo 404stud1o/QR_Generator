@@ -85,6 +85,7 @@
 
       'hero.title': 'Make a QR code that looks like yours',
       'hero.subtitle': 'Paste a link, pick a style and colours, add your logo, then download it in the format you need.',
+      'theme.label': 'Dark mode',
       'theme.toLight': 'Switch to light mode',
       'theme.toDark': 'Switch to dark mode',
       'meta.version': 'Version {version}',
@@ -170,6 +171,7 @@
 
       'hero.title': '製作屬於你風格的 QR Code',
       'hero.subtitle': '貼上連結，選擇樣式及顏色，加入你的標誌，然後以所需格式下載。',
+      'theme.label': '深色模式',
       'theme.toLight': '切換至淺色模式',
       'theme.toDark': '切換至深色模式',
       'meta.version': '版本 {version}',
@@ -237,6 +239,10 @@
   let current = detect();
   const listeners = [];
 
+  function has(key) {
+    return !!((STRINGS[current] && STRINGS[current][key]) || STRINGS['en-GB'][key]);
+  }
+
   function t(key, vars) {
     let s = (STRINGS[current] && STRINGS[current][key]) || STRINGS['en-GB'][key] || key;
     if (vars) {
@@ -250,12 +256,14 @@
   function applyText(root) {
     const scope = root || document;
     scope.querySelectorAll('[data-i18n]').forEach(function (el) {
-      el.textContent = t(el.dataset.i18n);
+      if (has(el.dataset.i18n)) {
+        el.textContent = t(el.dataset.i18n);
+      }
     });
     scope.querySelectorAll('[data-i18n-attr]').forEach(function (el) {
       el.dataset.i18nAttr.split(';').forEach(function (pair) {
         const parts = pair.split(':');
-        if (parts.length === 2) {
+        if (parts.length === 2 && has(parts[1].trim())) {
           el.setAttribute(parts[0].trim(), t(parts[1].trim()));
         }
       });
