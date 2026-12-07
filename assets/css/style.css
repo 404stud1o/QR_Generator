@@ -1735,6 +1735,11 @@ html:lang(zh-HK) .hero h1 {
   border-radius: 50%;
 }
 
+a.footer-copy {
+  font-weight: 500;
+  text-decoration: none;
+}
+
 .footer-copy {
   font-size: 14px;
   color: var(--on-surface-variant);
