@@ -1,6 +1,6 @@
 // QR Code Generator service worker: network first, cached copy when offline.
 // Fonts and libraries from the CDNs are cached as they load, so the app keeps working offline.
-const CACHE = 'qr-generator-20261207060232';
+const CACHE = 'qr-generator-20261207170204';
 const SHELL = [
   './',
   './index.html',

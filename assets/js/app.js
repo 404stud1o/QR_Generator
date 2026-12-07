@@ -772,7 +772,7 @@
     state.logoDataURL = canvas.toDataURL('image/png');
     state.logoRaster = { width: 256, height: 256, data: sctx.getImageData(0, 0, 256, 256).data };
 
-    $('logoThumb').innerHTML = '<img src="' + state.logoDataURL + '" alt="">';
+    $('logoThumb').innerHTML = '<img src="' + state.logoDataURL + '" alt="" draggable="true">';
     $('logoRemove').hidden = false;
     $('logoSize').disabled = false;
     syncLogoLabel();
@@ -983,15 +983,41 @@
 
   I18N.onChange(syncLanguageUI);
 
-  // Block right-click and drag on the 404 Studio logo
+  // Site text, icons, flags and logo can't be selected, copied, dragged or saved.
+  // Fields you type in, and the logo you uploaded, still work as normal.
 
-  document.querySelectorAll('.protected-logo').forEach(function (el) {
-    el.addEventListener('contextmenu', function (e) {
-      e.preventDefault();
+  function isEditable(node) {
+    return !!(node && node.closest && node.closest('input, textarea, [contenteditable="true"]'));
+  }
+
+  function isUserLogo(node) {
+    return !!(node && node.closest && node.closest('#logoThumb img'));
+  }
+
+  ['copy', 'cut'].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+      if (!isEditable(e.target) && !isEditable(document.activeElement)) {
+        e.preventDefault();
+      }
     });
-    el.addEventListener('dragstart', function (e) {
+  });
+
+  document.addEventListener('selectstart', function (e) {
+    if (!isEditable(e.target)) {
       e.preventDefault();
-    });
+    }
+  });
+
+  document.addEventListener('contextmenu', function (e) {
+    if (!isEditable(e.target) && !isUserLogo(e.target)) {
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener('dragstart', function (e) {
+    if (!isEditable(e.target) && !isUserLogo(e.target)) {
+      e.preventDefault();
+    }
   });
 
   // Footer year follows the last deploy (GitHub Pages sends Last-Modified)

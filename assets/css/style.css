@@ -2115,3 +2115,31 @@ summary {
   color: var(--on-surface);
   opacity: 0.38;
 }
+
+/* Nothing on the page can be selected or long-pressed to copy or save,
+   apart from fields you type in and the logo you uploaded */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+img,
+svg {
+  -webkit-user-drag: none;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+#logoThumb img {
+  -webkit-user-select: auto;
+  user-select: auto;
+  -webkit-touch-callout: default;
+  -webkit-user-drag: auto;
+}
