@@ -95,7 +95,7 @@
   }
 }
 
-/* Typography: Outfit for en-GB, Zev Hei TC then Noto Sans HK for zh-HK, Noto Sans JP for ja-JP */
+/* Typography: Outfit for all Latin text; Chinese characters use Zev Hei TC then Noto Sans HK, Japanese uses Noto Sans JP */
 
 html {
   --font: 'Outfit', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
@@ -104,11 +104,18 @@ html {
 }
 
 html:lang(zh-HK) {
-  --font: 'ZevHeiTC-N Web', 'Noto Sans HK', 'Outfit', sans-serif;
+  --font: 'Outfit', 'ZevHeiTC-N Web', 'Noto Sans HK', sans-serif;
 }
 
 html:lang(ja-JP) {
-  --font: 'Noto Sans JP', 'Outfit', sans-serif;
+  --font: 'Outfit', 'Noto Sans JP', sans-serif;
+}
+
+/* Japanese: break lines only between phrases (marked in the strings), never inside a word */
+html:lang(ja-JP) body {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-break: strict;
 }
 
 html :not(.material-symbols-rounded) {
@@ -478,7 +485,7 @@ html:lang(ja-JP) .lang-select__flag--ja {
 .cp {
   position: fixed;
   z-index: 40;
-  width: 248px;
+  width: 272px;
   padding: 12px;
   border-radius: 16px;
   background: var(--surface-container);
@@ -602,7 +609,7 @@ html:lang(ja-JP) .lang-select__flag--ja {
 }
 
 .cp__hex,
-.cp__rgb input {
+.cp__nums input {
   height: 32px;
   min-width: 0;
   padding: 0 8px;
@@ -622,7 +629,7 @@ html:lang(ja-JP) .lang-select__flag--ja {
 }
 
 .cp__hex:focus,
-.cp__rgb input:focus {
+.cp__nums input:focus {
   border-color: var(--primary);
 }
 
@@ -630,23 +637,83 @@ html:lang(ja-JP) .lang-select__flag--ja {
   border-color: var(--error);
 }
 
-.cp__rgb {
+.cp__nums {
   flex: 1;
+  min-width: 0;
   display: flex;
   gap: 4px;
 }
 
-.cp__rgb input {
+.cp__nums input {
   flex: 1;
   width: 0;
-  padding: 0 4px;
+  padding: 0 2px;
   text-align: center;
 }
 
-.cp__rgb input::-webkit-outer-spin-button,
-.cp__rgb input::-webkit-inner-spin-button {
+.cp__nums input::-webkit-outer-spin-button,
+.cp__nums input::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+/* Channel letters under the number fields, lined up with them */
+.cp__channels {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0 0 calc(var(--cp-mode-w, 74px) + 6px);
+  font-size: 11px;
+  color: var(--on-surface-variant);
+}
+
+.cp__channels span {
+  flex: 1;
+  text-align: center;
+}
+
+.cp__mode-wrap {
+  position: relative;
+  flex: none;
+  width: var(--cp-mode-w, 74px);
+}
+
+.cp__mode {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.cp__mode-list {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 4px);
+  z-index: 2;
+  min-width: 100%;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  border-radius: 10px;
+  background: var(--surface-highest);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+}
+
+.cp__mode-list li {
+  height: 32px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+}
+
+.cp__mode-list li:hover,
+.cp__mode-list li:focus {
+  background: color-mix(in srgb, var(--on-surface) 8%, transparent);
+}
+
+.cp__mode-list li[aria-selected="true"] {
+  color: var(--primary);
+  font-weight: 600;
 }
 
 /* Light / dark switch (same design as the Makers' Society portal) */
@@ -1616,6 +1683,7 @@ html:lang(zh-HK) .hero h1 {
 .dropzone__actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 
@@ -1642,6 +1710,18 @@ html:lang(zh-HK) .hero h1 {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.site-footer__right {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.gh-mark {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
 }
 
 .footer-logo {
@@ -1916,8 +1996,8 @@ html:lang(zh-HK) .hero h1 {
   border-color: color-mix(in srgb, var(--outline-variant) 70%, transparent);
 }
 
-.stop-row .icon-btn {
-  margin-top: 6px;
+.stop-row .stop-remove {
+  margin-top: 8px;
 }
 
 .stop-row .swatch {
@@ -2012,7 +2092,21 @@ summary {
   .field__input,
   .field--dense .field__input,
   .cp__hex,
-  .cp__rgb input {
+  .cp__nums input {
     font-size: 16px;
   }
+}
+
+@media (max-width: 679px) {
+  .site-footer__right {
+    justify-content: flex-start;
+  }
+}
+
+/* Same round style as the add button; faded while it can't be used (two colours minimum) */
+.clear-btn.mdl-button[disabled][disabled] {
+  border-color: var(--outline-variant);
+  background: var(--surface-lowest);
+  color: var(--on-surface);
+  opacity: 0.38;
 }

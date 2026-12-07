@@ -4,7 +4,7 @@
   'use strict';
 
   function t(key) {
-    return global.I18N ? global.I18N.t(key) : key;
+    return global.I18N ? global.I18N.plain(global.I18N.t(key)) : key;
   }
 
   // Colour maths
@@ -67,6 +67,82 @@
     });
   }
 
+  function rgbToHsl(rgb) {
+    const r = rgb[0] / 255;
+    const g = rgb[1] / 255;
+    const b = rgb[2] / 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const l = (max + min) / 2;
+    const d = max - min;
+    let h = 0;
+    let sat = 0;
+    if (d !== 0) {
+      sat = d / (1 - Math.abs(2 * l - 1));
+      h = rgbToHsv(rgb).h;
+    }
+    return [h, sat * 100, l * 100];
+  }
+
+  function hslToRgb(h, sat, l) {
+    const s1 = sat / 100;
+    const l1 = l / 100;
+    const c = (1 - Math.abs(2 * l1 - 1)) * s1;
+    const v = l1 + c / 2;
+    const sv = v === 0 ? 0 : c / v;
+    return hsvToRgb(h % 360, sv, v);
+  }
+
+  function rgbToCmyk(rgb) {
+    const r = rgb[0] / 255;
+    const g = rgb[1] / 255;
+    const b = rgb[2] / 255;
+    const k = 1 - Math.max(r, g, b);
+    if (k >= 1) {
+      return [0, 0, 0, 100];
+    }
+    return [(1 - r - k) / (1 - k) * 100, (1 - g - k) / (1 - k) * 100, (1 - b - k) / (1 - k) * 100, k * 100];
+  }
+
+  function cmykToRgb(c, m, y, k) {
+    const kk = 1 - k / 100;
+    return [255 * (1 - c / 100) * kk, 255 * (1 - m / 100) * kk, 255 * (1 - y / 100) * kk];
+  }
+
+  // Number fields for each mode: label, maximum, value from RGB, RGB from values
+  const MODES = {
+    rgb: {
+      label: 'RGB',
+      channels: ['R', 'G', 'B'],
+      max: [255, 255, 255],
+      read: function (rgb) {
+        return rgb;
+      },
+      write: function (v) {
+        return v;
+      }
+    },
+    hsl: {
+      label: 'HSL',
+      channels: ['H', 'S', 'L'],
+      max: [360, 100, 100],
+      read: rgbToHsl,
+      write: function (v) {
+        return hslToRgb(v[0], v[1], v[2]);
+      }
+    },
+    cmyk: {
+      label: 'CMYK',
+      channels: ['C', 'M', 'Y', 'K'],
+      max: [100, 100, 100, 100],
+      read: rgbToCmyk,
+      write: function (v) {
+        return cmykToRgb(v[0], v[1], v[2], v[3]);
+      }
+    }
+  };
+  const MODE_ORDER = ['hex', 'rgb', 'hsl', 'cmyk'];
+
   function clamp(v, lo, hi) {
     return Math.min(hi, Math.max(lo, v));
   }
@@ -100,13 +176,19 @@
         '<div class="cp__hue" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="360"><div class="cp__hue-thumb"></div></div>' +
       '</div>' +
       '<div class="cp__row cp__fields">' +
-        '<button type="button" class="cp__mode"><span class="cp__mode-label">Hex</span><span class="material-symbols-rounded" aria-hidden="true">unfold_more</span></button>' +
-        '<input type="text" class="cp__hex" maxlength="7" autocomplete="off" spellcheck="false" aria-label="Hex">' +
-        '<div class="cp__rgb" hidden>' +
-          '<input type="number" min="0" max="255" data-ch="0" aria-label="R">' +
-          '<input type="number" min="0" max="255" data-ch="1" aria-label="G">' +
-          '<input type="number" min="0" max="255" data-ch="2" aria-label="B">' +
+        '<div class="cp__mode-wrap">' +
+          '<button type="button" class="cp__mode" aria-haspopup="listbox" aria-expanded="false"><span class="cp__mode-label">Hex</span><span class="material-symbols-rounded" aria-hidden="true">unfold_more</span></button>' +
+          '<ul class="cp__mode-list" role="listbox" hidden>' +
+            '<li role="option" data-mode="hex">Hex</li>' +
+            '<li role="option" data-mode="rgb">RGB</li>' +
+            '<li role="option" data-mode="hsl">HSL</li>' +
+            '<li role="option" data-mode="cmyk">CMYK</li>' +
+          '</ul>' +
         '</div>' +
+        '<input type="text" class="cp__hex" maxlength="7" autocomplete="off" spellcheck="false" aria-label="Hex">' +
+        '<div class="cp__nums" hidden></div>' +
+      '</div>' +
+      '<div class="cp__channels" aria-hidden="true" hidden></div>' +
       '</div>';
     document.body.appendChild(el);
 
@@ -121,8 +203,10 @@
       mode: el.querySelector('.cp__mode'),
       modeLabel: el.querySelector('.cp__mode-label'),
       hex: el.querySelector('.cp__hex'),
-      rgb: el.querySelector('.cp__rgb'),
-      rgbInputs: Array.prototype.slice.call(el.querySelectorAll('.cp__rgb input'))
+      modeList: el.querySelector('.cp__mode-list'),
+      nums: el.querySelector('.cp__nums'),
+      channels: el.querySelector('.cp__channels'),
+      numInputs: []
     };
 
     if (!global.EyeDropper) {
@@ -190,22 +274,63 @@
       parts.hex.classList.remove('is-invalid');
       syncFields(null);
     });
-    parts.rgbInputs.forEach(function (input) {
-      input.addEventListener('input', function () {
-        const rgb = parts.rgbInputs.map(function (i) {
-          return clamp(parseInt(i.value, 10) || 0, 0, 255);
-        });
-        setFromHex(rgbToHex(rgb));
-        update(input);
+    parts.nums.addEventListener('input', function (e) {
+      const def = MODES[mode];
+      if (!def) {
+        return;
+      }
+      const values = parts.numInputs.map(function (input, i) {
+        return clamp(parseFloat(input.value) || 0, 0, def.max[i]);
       });
-      input.addEventListener('blur', function () {
-        syncFields(null);
-      });
+      setFromHex(rgbToHex(def.write(values)), mode === 'hsl' ? values[0] : null);
+      update(e.target);
     });
-    parts.mode.addEventListener('click', function () {
-      mode = mode === 'hex' ? 'rgb' : 'hex';
-      syncMode();
+    parts.nums.addEventListener('focusout', function () {
       syncFields(null);
+    });
+
+    // Mode dropdown (Hex / RGB / HSL / CMYK)
+    parts.mode.addEventListener('click', function () {
+      if (parts.modeList.hidden) {
+        openModeList();
+      } else {
+        closeModeList(true);
+      }
+    });
+    parts.modeList.addEventListener('click', function (e) {
+      const item = e.target.closest('[data-mode]');
+      if (item) {
+        setMode(item.dataset.mode);
+        closeModeList(true);
+      }
+    });
+    parts.modeList.addEventListener('keydown', function (e) {
+      const items = Array.prototype.slice.call(parts.modeList.children);
+      let i = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') {
+        i = (i + 1) % items.length;
+      } else if (e.key === 'ArrowUp') {
+        i = (i - 1 + items.length) % items.length;
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        setMode(items[i].dataset.mode);
+        closeModeList(true);
+        e.preventDefault();
+        return;
+      } else if (e.key === 'Escape') {
+        closeModeList(true);
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      } else {
+        return;
+      }
+      items[i].focus();
+      e.preventDefault();
+    });
+    el.addEventListener('pointerdown', function (e) {
+      if (!parts.modeList.hidden && !e.target.closest('.cp__mode-wrap')) {
+        closeModeList(false);
+      }
     });
 
     parts.eye.addEventListener('click', function () {
@@ -229,6 +354,10 @@
     }, true);
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !el.hidden) {
+        if (!parts.modeList.hidden) {
+          closeModeList(true);
+          return;
+        }
         close(true);
       }
     });
@@ -254,20 +383,78 @@
     });
   }
 
-  function setFromHex(hex) {
+  function setFromHex(hex, hue) {
     const next = rgbToHsv(hexToRgb(hex));
     // Keep the hue when the colour is grey, so the strip doesn't jump to red
-    if (next.s > 0 && next.v > 0) {
+    if (typeof hue === 'number') {
+      hsv.h = clamp(hue, 0, 359.99);
+    } else if (next.s > 0 && next.v > 0) {
       hsv.h = next.h;
     }
     hsv.s = next.s;
     hsv.v = next.v;
   }
 
+  function openModeList() {
+    parts.modeList.hidden = false;
+    parts.mode.setAttribute('aria-expanded', 'true');
+    Array.prototype.forEach.call(parts.modeList.children, function (li) {
+      li.tabIndex = -1;
+      li.setAttribute('aria-selected', li.dataset.mode === mode ? 'true' : 'false');
+    });
+    const current = parts.modeList.querySelector('[data-mode="' + mode + '"]');
+    if (current) {
+      current.focus();
+    }
+  }
+
+  function closeModeList(returnFocus) {
+    if (parts.modeList.hidden) {
+      return;
+    }
+    parts.modeList.hidden = true;
+    parts.mode.setAttribute('aria-expanded', 'false');
+    if (returnFocus) {
+      parts.mode.focus();
+    }
+  }
+
+  function setMode(next) {
+    if (MODE_ORDER.indexOf(next) === -1) {
+      return;
+    }
+    mode = next;
+    syncMode();
+    syncFields(null);
+  }
+
   function syncMode() {
-    parts.modeLabel.textContent = mode === 'hex' ? 'Hex' : 'RGB';
+    parts.modeLabel.textContent = mode === 'hex' ? 'Hex' : MODES[mode].label;
     parts.hex.hidden = mode !== 'hex';
-    parts.rgb.hidden = mode !== 'rgb';
+    parts.nums.hidden = mode === 'hex';
+    parts.channels.hidden = mode === 'hex';
+    parts.nums.innerHTML = '';
+    parts.channels.innerHTML = '';
+    parts.numInputs = [];
+    if (mode === 'hex') {
+      return;
+    }
+    const def = MODES[mode];
+    def.channels.forEach(function (ch, i) {
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.inputMode = 'numeric';
+      input.min = '0';
+      input.max = String(def.max[i]);
+      input.setAttribute('aria-label', ch);
+      parts.nums.appendChild(input);
+      parts.numInputs.push(input);
+      const label = document.createElement('span');
+      label.textContent = ch;
+      parts.channels.appendChild(label);
+    });
+    parts.el = el;
+    el.classList.toggle('cp--four', def.channels.length === 4);
   }
 
   function syncFields(source) {
@@ -275,10 +462,17 @@
     if (source !== parts.hex) {
       parts.hex.value = hex.slice(1).toUpperCase();
     }
-    const rgb = hexToRgb(hex);
-    parts.rgbInputs.forEach(function (input, i) {
+    if (mode === 'hex') {
+      return;
+    }
+    const def = MODES[mode];
+    let values = def.read(hexToRgb(hex));
+    if (mode === 'hsl') {
+      values = [hsv.h, values[1], values[2]];
+    }
+    parts.numInputs.forEach(function (input, i) {
       if (input !== source) {
-        input.value = rgb[i];
+        input.value = Math.round(values[i]);
       }
     });
   }
@@ -332,6 +526,7 @@
     parts.hue.setAttribute('aria-label', t('picker.hue'));
     parts.mode.setAttribute('aria-label', t('picker.mode'));
     parts.mode.title = t('picker.mode');
+    parts.modeList.setAttribute('aria-label', t('picker.mode'));
   }
 
   function open(target, hex, opts) {
@@ -369,6 +564,7 @@
     if (!el || el.hidden) {
       return;
     }
+    closeModeList(false);
     el.hidden = true;
     el.classList.remove('is-open');
     onChange = null;

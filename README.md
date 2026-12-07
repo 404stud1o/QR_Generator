@@ -12,7 +12,7 @@ A styled QR code generator that runs entirely in the browser, hosted on GitHub P
 - **Downloads**: PNG (128 to 4096 px, transparency supported), JPG, SVG and EPS (PostScript Level 3, vector, with gradients and the logo embedded).
 - **Languages**: British English (en-GB), Traditional Chinese, Hong Kong (zh-HK) and Japanese (ja-JP), chosen from the flagged menu in the app bar. English uses Outfit, Chinese uses Zev Hei TC with Noto Sans HK as a fallback, and Japanese uses Noto Sans JP.
 - **Theme**: orange from the 404 Studio logo; follows the system light / dark setting, with a sun / moon switch in the app bar.
-- **Colour picker**: a Figma-style picker (saturation / brightness, hue, eyedropper where supported, Hex / RGB fields) for every colour, including gradient stops.
+- **Colour picker**: a Figma-style picker (saturation / brightness, hue, eyedropper where supported, and Hex, RGB, HSL or CMYK fields) for every colour, including gradient stops.
 - **Installable**: add it to the home screen on iPhone, iPad or Android and it runs as an app, offline included. On iPhone and iPad, downloads open the share sheet so you can save to Photos or Files.
 - Responsive layout for desktop, tablet and mobile.
 

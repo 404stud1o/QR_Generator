@@ -3,6 +3,10 @@
   'use strict';
 
   const t = I18N.t;
+  // Attribute text (tooltips, labels) without the Japanese line-break hints
+  const ta = function (key, vars) {
+    return I18N.plain(I18N.t(key, vars));
+  };
   let stopSeq = 0;
 
   function makeStop(color, pos) {
@@ -292,7 +296,7 @@
     const text = $(key);
     swatch.addEventListener('click', function () {
       ColorPicker.open(swatch, state[key], {
-        title: t(swatch.dataset.name),
+        title: ta(swatch.dataset.name),
         onChange: function (hex) {
           setColorField(key, hex, true);
           scheduleRender();
@@ -316,7 +320,7 @@
 
   function updatePickerLabels() {
     document.querySelectorAll('.color-swatch[data-name]').forEach(function (swatch) {
-      swatch.setAttribute('aria-label', t('colour.picker', { name: t(swatch.dataset.name) }));
+      swatch.setAttribute('aria-label', ta('colour.picker', { name: ta(swatch.dataset.name) }));
     });
   }
 
@@ -373,7 +377,7 @@
       h.dataset.id = stop.id;
       h.style.left = stop.pos + '%';
       h.style.setProperty('--stop-colour', stop.color);
-      h.setAttribute('aria-label', t('colour.stopLabel', { n: stopIndex(stop), pos: Math.round(stop.pos) }));
+      h.setAttribute('aria-label', ta('colour.stopLabel', { n: stopIndex(stop), pos: Math.round(stop.pos) }));
       handles.appendChild(h);
     });
   }
@@ -397,7 +401,7 @@
       row.className = 'stop-row' + (stop.id === state.selectedStop ? ' is-selected' : '');
       row.dataset.id = stop.id;
       row.setAttribute('role', 'group');
-      row.setAttribute('aria-label', t('colour.stopName', { n: i + 1 }));
+      row.setAttribute('aria-label', ta('colour.stopName', { n: i + 1 }));
       row.innerHTML =
         '<div class="field field--dense field--suffix">' +
           '<input class="field__input stop-pos" type="number" inputmode="decimal" min="0" max="100" step="1" placeholder=" " id="pos-' + stop.id + '" value="' + Math.round(stop.pos * 10) / 10 + '">' +
@@ -405,14 +409,14 @@
           '<span class="field__suffix">%</span>' +
         '</div>' +
         '<div class="colour-field">' +
-          '<button type="button" class="swatch color-swatch stop-swatch" aria-haspopup="dialog" aria-expanded="false" style="--swatch: ' + stop.color + '" data-value="' + stop.color + '" aria-label="' + t('colour.picker', { name: t('colour.stopName', { n: i + 1 }) }) + '"></button>' +
+          '<button type="button" class="swatch color-swatch stop-swatch" aria-haspopup="dialog" aria-expanded="false" style="--swatch: ' + stop.color + '" data-value="' + stop.color + '" aria-label="' + ta('colour.picker', { name: ta('colour.stopName', { n: i + 1 }) }) + '"></button>' +
           '<div class="field field--dense">' +
             '<input class="field__input stop-hex" type="text" placeholder=" " autocomplete="off" spellcheck="false" id="hex-' + stop.id + '" value="' + stop.color + '">' +
             '<label class="field__label" for="hex-' + stop.id + '">' + t('colour.colour') + '</label>' +
             '<span class="field__error">' + t('colour.error') + '</span>' +
           '</div>' +
         '</div>' +
-        '<button type="button" class="mdl-button mdl-js-button mdl-button--icon icon-btn stop-remove" title="' + t('colour.removeStop') + '" aria-label="' + t('colour.removeStop') + '"' + (canRemove ? '' : ' disabled') + '><span class="material-symbols-rounded" aria-hidden="true">delete</span></button>';
+        '<button type="button" class="mdl-button mdl-js-button clear-btn round-btn stop-remove" title="' + ta('colour.removeStop') + '" aria-label="' + ta('colour.removeStop') + '"' + (canRemove ? '' : ' disabled') + '><span class="material-symbols-rounded" aria-hidden="true">delete</span></button>';
       stopList.appendChild(row);
     });
   }
@@ -846,7 +850,7 @@
   function syncThemeButton() {
     const dark = Theme.effective() === 'dark';
     $('themeButton').setAttribute('aria-checked', dark ? 'true' : 'false');
-    const label = t(dark ? 'theme.toLight' : 'theme.toDark');
+    const label = ta(dark ? 'theme.toLight' : 'theme.toDark');
     $('themeButton').setAttribute('title', label);
   }
 

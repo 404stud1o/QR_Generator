@@ -81,9 +81,10 @@
       'logo.upload': 'Upload Logo',
       'logo.replace': 'Replace Logo',
       'logo.remove': 'Remove',
+      'logo.removeLogo': 'Remove Logo',
       'logo.size': 'Size',
       'logo.privacy': 'Your logo stays on this device. It is never uploaded or saved, and it is cleared when you close or reload the page.',
-      'logo.notImage': 'That file isn\'t an image. Try a PNG, JPG, WebP or SVG.',
+      'logo.notImage': 'That file isn\'t an image. Try a PNG, JPG, WEBP or SVG.',
       'logo.openFailed': 'That image couldn\'t be opened.',
 
       'hero.title': 'Make a QR code that looks like yours',
@@ -92,7 +93,7 @@
       'picker.eyedropper': 'Pick a Colour from the Screen',
       'picker.sv': 'Saturation and Brightness',
       'picker.hue': 'Hue',
-      'picker.mode': 'Switch Between Hex and RGB',
+      'picker.mode': 'Colour Format',
       'theme.label': 'Dark Mode',
       'theme.toLight': 'Switch to Light Mode',
       'theme.toDark': 'Switch to Dark Mode',
@@ -102,8 +103,9 @@
       'download.format': 'Format',
       'download.button': 'Download {format}',
       'logo.drop': 'Drop an Image Here, or Choose a File',
-      'logo.formats': 'PNG, JPG, WebP, GIF or SVG',
+      'logo.formats': 'PNG, JPG, WEBP, GIF or SVG',
       'footer.logoAlt': '404 Studio logo',
+      'footer.repo': 'View on GitHub',
       'footer.issue': 'Report or Suggest an Issue'
     },
 
@@ -172,9 +174,10 @@
       'logo.upload': '上載標誌',
       'logo.replace': '更換標誌',
       'logo.remove': '移除',
+      'logo.removeLogo': '移除標誌',
       'logo.size': '大小',
       'logo.privacy': '你的標誌只會留在這部裝置上，不會被上載或儲存，關閉或重新載入頁面後便會清除。',
-      'logo.notImage': '該檔案不是圖片，請嘗試 PNG、JPG、WebP 或 SVG。',
+      'logo.notImage': '該檔案不是圖片，請嘗試 PNG、JPG、WEBP 或 SVG。',
       'logo.openFailed': '無法開啟該圖片。',
 
       'hero.title': '製作屬於你風格的 QR Code',
@@ -183,7 +186,7 @@
       'picker.eyedropper': '從螢幕選取顏色',
       'picker.sv': '飽和度及亮度',
       'picker.hue': '色相',
-      'picker.mode': '切換 Hex 及 RGB',
+      'picker.mode': '顏色格式',
       'theme.label': '深色模式',
       'theme.toLight': '切換至淺色模式',
       'theme.toDark': '切換至深色模式',
@@ -193,32 +196,33 @@
       'download.format': '格式',
       'download.button': '下載 {format}',
       'logo.drop': '將圖片拖放到這裏，或選擇檔案',
-      'logo.formats': 'PNG、JPG、WebP、GIF 或 SVG',
+      'logo.formats': 'PNG、JPG、WEBP、GIF 或 SVG',
       'footer.logoAlt': '404 Studio 標誌',
+      'footer.repo': '在 GitHub 查看',
       'footer.issue': '回報問題或提出建議'
     },
     'ja-JP': {
-      'doc.title': 'QR コード生成ツール | 404 Studio',
-      'doc.description': 'ドットや位置検出パターンのスタイル、色、グラデーション、ロゴを自由に設定できる無料の QR コード生成ツール。PNG、JPG、SVG、EPS でダウンロードできます。処理はすべてブラウザ内で行われます。',
+      'doc.title': 'QR\u00A0コード作成ツール | 404 Studio',
+      'doc.description': 'ドットや位置検出パターンのスタイル、色、グラデーション、ロゴを自由に設定できる無料の QR\u00A0コード作成ツール。PNG、JPG、SVG、EPS でダウンロードできます。処理はすべてブラウザ内で行われます。',
       'lang.menu': '言語',
       'lang.short': '日',
-      'header.title': 'QR コード生成ツール',
-      'header.note': 'すべてブラウザ内で動作します',
-      'preview.aria': 'QR コードのプレビュー',
-      'preview.empty': 'リンクを入力すると QR コードが生成されます',
-      'preview.tooLong': '内容が長すぎて QR コードに収まりません。短いリンクをお試しください。',
+      'header.title': 'QR\u00A0コード作成',
+      'header.note': 'すべて\u200Bブラウザ内で\u200B動作します',
+      'preview.aria': 'QR\u00A0コードの\u200Bプレビュー',
+      'preview.empty': 'リンクを\u200B入力すると\u200B QR\u00A0コードが\u200B生成されます',
+      'preview.tooLong': '内容が\u200B長すぎて\u200B QR\u00A0コードに\u200B収まりません。\u200B短いリンクを\u200Bお試しください。',
       'download.size': '画像サイズ',
       'download.px': '{size} × {size} px',
-      'download.jpgHint': 'JPG は透明にできないため、JPG でダウンロードする場合は白い背景になります。',
-      'download.vectorHint': 'SVG と EPS はベクター形式のため、画像サイズは PNG と JPG にのみ適用されます。',
+      'download.jpgHint': 'JPG は\u200B透明に\u200Bできないため、\u200BJPG で\u200Bダウンロードする\u200B場合は\u200B白い\u200B背景に\u200Bなります。',
+      'download.vectorHint': 'SVG と\u200B EPS は\u200Bベクター形式の\u200Bため、\u200B画像サイズは\u200B PNG と\u200B JPG にのみ\u200B適用されます。',
       'link.heading': 'リンク',
-      'link.label': 'URL またはテキスト',
-      'link.clear': 'リンクを消去',
-      'link.hint': '入力に合わせて QR コードが更新されます。スタイル、色、ロゴの設定はそのまま保たれます。',
+      'link.label': 'URL または\u200Bテキスト',
+      'link.clear': 'リンクを\u200B消去',
+      'link.hint': '入力に\u200B合わせて\u200B QR\u00A0コードが\u200B更新されます。\u200Bスタイル、\u200B色、\u200Bロゴの\u200B設定は\u200Bそのまま\u200B保たれます。',
       'style.heading': 'スタイル',
       'style.dots': 'ドット',
-      'style.border': '位置検出パターンの枠',
-      'style.centre': '位置検出パターンの中心',
+      'style.border': '位置検出パターンの\u200B枠',
+      'style.centre': '位置検出パターンの\u200B中心',
       'shape.square': '四角',
       'shape.dots': 'ドット',
       'shape.rounded': '角丸',
@@ -226,59 +230,61 @@
       'shape.circle': '円',
       'colour.heading': '色',
       'colour.background': '背景',
-      'colour.backgroundLabel': '背景（Hex または RGB）',
-      'colour.error': '#RRGGBB または rgb(r, g, b) の形式で入力してください',
-      'colour.transparent': '透明な背景',
-      'colour.qr': 'QR コードの色',
-      'colour.separate': '個別に設定',
+      'colour.backgroundLabel': '背景\u200B（Hex または\u200B RGB）',
+      'colour.error': '#RRGGBB または\u200B rgb(r, g, b) の\u200B形式で\u200B入力してください',
+      'colour.transparent': '透明な\u200B背景',
+      'colour.qr': 'QR\u00A0コードの\u200B色',
+      'colour.separate': '個別に\u200B設定',
       'colour.gradient': 'グラデーション',
-      'colour.gradientType': 'グラデーションの種類',
+      'colour.gradientType': 'グラデーションの\u200B種類',
       'colour.linear': '線形',
       'colour.radial': '放射状',
       'colour.dots': 'ドット',
-      'colour.border': '位置検出パターンの枠',
-      'colour.centre': '位置検出パターンの中心',
+      'colour.border': '位置検出パターンの\u200B枠',
+      'colour.centre': '位置検出パターンの\u200B中心',
       'colour.reverse': '反転',
       'colour.stops': 'カラーストップ',
-      'colour.addStop': '色を追加',
-      'colour.removeStop': 'この色を削除',
+      'colour.addStop': '色を\u200B追加',
+      'colour.removeStop': 'この\u200B色を\u200B削除',
       'colour.position': '位置',
       'colour.colour': '色',
       'colour.stopName': 'ストップ {n}',
-      'colour.stopLabel': 'カラーストップ {n}（{pos}%）',
-      'colour.trackTitle': 'クリックして色を追加',
-      'colour.stopHint': 'バーをクリックすると色を追加でき、ストップをドラッグすると移動できます。下で正確な位置を入力することもできます。',
+      'colour.stopLabel': 'カラーストップ {n}\u200B（{pos}%）',
+      'colour.trackTitle': 'クリックして\u200B色を\u200B追加',
+      'colour.stopHint': 'バーを\u200Bクリックすると\u200B色を\u200B追加でき、\u200Bストップを\u200Bドラッグすると\u200B移動できます。\u200B下で\u200B正確な\u200B位置を\u200B入力する\u200Bこともできます。',
       'colour.angle': '角度',
-      'colour.picker': '{name}のカラーピッカー',
-      'colour.contrast': 'コードと背景のコントラストが低いと、スマートフォンで読み取れないことがあります。',
+      'colour.picker': '{name}の\u200Bカラーピッカー',
+      'colour.contrast': 'コードと\u200B背景の\u200Bコントラストが\u200B低いと、\u200Bスマートフォンで\u200B読み取れない\u200Bことがあります。',
       'logo.heading': 'ロゴ',
-      'logo.shape': 'ロゴの形',
-      'logo.upload': 'ロゴをアップロード',
-      'logo.replace': 'ロゴを変更',
+      'logo.shape': 'ロゴの\u200B形',
+      'logo.upload': 'ロゴを\u200Bアップロード',
+      'logo.replace': 'ロゴを\u200B変更',
       'logo.remove': '削除',
+      'logo.removeLogo': 'ロゴを\u200B削除',
       'logo.size': 'サイズ',
-      'logo.privacy': 'ロゴはこの端末内にのみ保持され、アップロードや保存はされません。ページを閉じるか再読み込みすると消去されます。',
-      'logo.notImage': '画像ファイルではありません。PNG、JPG、WebP、SVG をお試しください。',
-      'logo.openFailed': 'この画像を開けませんでした。',
-      'hero.title': 'あなたらしい QR コードを作ろう',
-      'hero.subtitle': 'リンクを貼り付けて、スタイルと色を選び、ロゴを加えたら、必要な形式でダウンロードできます。',
+      'logo.privacy': 'ロゴは\u200Bこの\u200B端末内にのみ\u200B保持され、\u200Bアップロードや\u200B保存は\u200Bされません。\u200Bページを\u200B閉じるか\u200B再読み込みすると\u200B消去されます。',
+      'logo.notImage': '画像ファイルではありません。\u200BPNG、\u200BJPG、\u200BWEBP、\u200BSVG を\u200Bお試しください。',
+      'logo.openFailed': 'この\u200B画像を\u200B開けませんでした。',
+      'hero.title': 'あなたらしい\u200B QR\u00A0コードを\u200B作ろう',
+      'hero.subtitle': 'リンクを\u200B貼り付けて、\u200Bスタイルと\u200B色を\u200B選び、\u200Bロゴを\u200B加えたら、\u200B必要な\u200B形式で\u200Bダウンロードできます。',
       'picker.close': '閉じる',
-      'picker.eyedropper': '画面から色を取得',
-      'picker.sv': '彩度と明るさ',
+      'picker.eyedropper': '画面から\u200B色を\u200B取得',
+      'picker.sv': '彩度と\u200B明るさ',
       'picker.hue': '色相',
-      'picker.mode': 'Hex と RGB を切り替え',
+      'picker.mode': 'カラー\u200B形式',
       'theme.label': 'ダークモード',
-      'theme.toLight': 'ライトモードに切り替え',
-      'theme.toDark': 'ダークモードに切り替え',
+      'theme.toLight': 'ライトモードに\u200B切り替え',
+      'theme.toDark': 'ダークモードに\u200B切り替え',
       'meta.version': 'バージョン {version}',
       'meta.grid': '{n} × {n} グリッド',
       'download.heading': 'ダウンロード',
       'download.format': '形式',
-      'download.button': '{format} をダウンロード',
-      'logo.drop': 'ここに画像をドロップするか、ファイルを選択',
-      'logo.formats': 'PNG、JPG、WebP、GIF、SVG',
-      'footer.logoAlt': '404 Studio のロゴ',
-      'footer.issue': '問題の報告・提案'
+      'download.button': '{format} を\u200Bダウンロード',
+      'logo.drop': 'ここに\u200B画像を\u200Bドロップするか、\u200Bファイルを\u200B選択',
+      'logo.formats': 'PNG、JPG、WEBP、GIF、SVG',
+      'footer.logoAlt': '404 Studio の\u200Bロゴ',
+      'footer.repo': 'GitHub\u00A0で\u200B見る',
+      'footer.issue': '問題の\u200B報告・提案'
     }
   };
 
@@ -338,6 +344,11 @@
   let current = detect();
   const listeners = [];
 
+  // Japanese strings carry zero-width spaces at phrase boundaries (from BudouX) so lines only break between phrases
+  function plain(text) {
+    return text.replace(/\u200B/g, '').replace(/\u00A0/g, ' ');
+  }
+
   function has(key) {
     return !!((STRINGS[current] && STRINGS[current][key]) || STRINGS['en-GB'][key]);
   }
@@ -363,14 +374,14 @@
       el.dataset.i18nAttr.split(';').forEach(function (pair) {
         const parts = pair.split(':');
         if (parts.length === 2 && has(parts[1].trim())) {
-          el.setAttribute(parts[0].trim(), t(parts[1].trim()));
+          el.setAttribute(parts[0].trim(), plain(t(parts[1].trim())));
         }
       });
     });
     scope.querySelectorAll('[data-i18n-px]').forEach(function (el) {
       el.textContent = t('download.px', { size: el.dataset.i18nPx });
     });
-    document.title = t('doc.title');
+    document.title = plain(t('doc.title'));
     const desc = document.querySelector('meta[name="description"]');
     if (desc) {
       desc.setAttribute('content', t('doc.description'));
@@ -401,6 +412,7 @@
       return current;
     },
     t: t,
+    plain: plain,
     set: set,
     apply: applyText,
     onChange: function (fn) {
