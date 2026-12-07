@@ -117,9 +117,9 @@
       'header.title': '二維碼生成器',
       'header.note': '全部在你的瀏覽器內運行',
 
-      'preview.aria': 'QR Code 預覽',
-      'preview.empty': '輸入連結以產生 QR Code',
-      'preview.tooLong': '內容太長，無法放入 QR Code。請嘗試較短的連結。',
+      'preview.aria': '二維碼預覽',
+      'preview.empty': '輸入連結以生成二維碼',
+      'preview.tooLong': '內容太長，無法放入二維碼。請嘗試較短的連結。',
 
       'download.size': '圖像尺寸',
       'download.px': '{size} × {size} 像素',
@@ -129,7 +129,7 @@
       'link.heading': '連結',
       'link.label': '網址或文字',
       'link.clear': '清除連結',
-      'link.hint': 'QR Code 會在你輸入時即時更新，樣式、顏色及標誌設定維持不變。',
+      'link.hint': '二維碼會在你輸入時即時更新，樣式、顏色及標誌設定維持不變。',
 
       'style.heading': '樣式',
       'style.dots': '點陣',
@@ -146,7 +146,7 @@
       'colour.backgroundLabel': '背景（Hex 或 RGB）',
       'colour.error': '請使用 #RRGGBB 或 rgb(r, g, b)',
       'colour.transparent': '透明背景',
-      'colour.qr': 'QR Code 顏色',
+      'colour.qr': '二維碼顏色',
       'colour.separate': '分開設定顏色',
       'colour.gradient': '漸變色',
       'colour.gradientType': '漸變類型',
@@ -167,7 +167,7 @@
       'colour.stopHint': '點擊漸變條可新增顏色，拖動色標可移動位置，亦可在下方輸入準確位置。',
       'colour.angle': '角度',
       'colour.picker': '{name}顏色選擇器',
-      'colour.contrast': 'QR Code 與背景的對比度太低，手機可能無法掃描。',
+      'colour.contrast': '二維碼與背景的對比度太低，手機可能無法掃描。',
 
       'logo.heading': '標誌',
       'logo.shape': '標誌形狀',
