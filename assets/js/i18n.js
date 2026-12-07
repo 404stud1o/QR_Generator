@@ -110,11 +110,11 @@
     },
 
     'zh-HK': {
-      'doc.title': 'QR Code 生成器 | 404 Studio',
-      'doc.description': '免費 QR Code 生成器，可自訂點陣及定位標記樣式、顏色、漸變色及標誌，並下載為 PNG、JPG、SVG 或 EPS。所有處理均在你的瀏覽器內進行。',
+      'doc.title': '二維碼生成器 | 404 Studio',
+      'doc.description': '免費二維碼生成器，可自訂點陣及定位標記樣式、顏色、漸變色及標誌，並下載為 PNG、JPG、SVG 或 EPS。所有處理均在你的瀏覽器內進行。',
       'lang.menu': '語言',
       'lang.short': '繁',
-      'header.title': 'QR Code 生成器',
+      'header.title': '二維碼生成器',
       'header.note': '全部在你的瀏覽器內運行',
 
       'preview.aria': 'QR Code 預覽',
