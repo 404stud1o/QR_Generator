@@ -177,8 +177,8 @@
       return;
     }
     meta.innerHTML =
-      '<span>' + t('meta.version', { version: (lastModel.n - 17) / 4 }) + '</span>' +
-      '<span>' + t('meta.grid', { n: lastModel.n }) + '</span>';
+      '<span class="chip">' + t('meta.version', { version: (lastModel.n - 17) / 4 }) + '</span>' +
+      '<span class="chip">' + t('meta.grid', { n: lastModel.n }) + '</span>';
   }
 
   function scheduleRender() {
@@ -357,15 +357,20 @@
       row.setAttribute('role', 'group');
       row.setAttribute('aria-label', t('colour.stopName', { n: i + 1 }));
       row.innerHTML =
-        '<label class="num-input">' +
-          '<input class="stop-pos" type="number" inputmode="decimal" min="0" max="100" step="1" id="pos-' + stop.id + '" value="' + Math.round(stop.pos * 10) / 10 + '" aria-label="' + t('colour.position') + '">' +
-          '<span aria-hidden="true">%</span>' +
-        '</label>' +
-        '<div class="colour-input">' +
-          '<label class="colour-input__swatch"><input type="color" class="color-swatch stop-swatch" value="' + stop.color + '" aria-label="' + t('colour.picker', { name: t('colour.stopName', { n: i + 1 }) }) + '"></label>' +
-          '<input class="colour-input__hex stop-hex" type="text" autocomplete="off" spellcheck="false" id="hex-' + stop.id + '" value="' + stop.color + '" aria-label="' + t('colour.colour') + '">' +
+        '<div class="field field--dense field--suffix">' +
+          '<input class="field__input stop-pos" type="number" inputmode="decimal" min="0" max="100" step="1" placeholder=" " id="pos-' + stop.id + '" value="' + Math.round(stop.pos * 10) / 10 + '">' +
+          '<label class="field__label" for="pos-' + stop.id + '">' + t('colour.position') + '</label>' +
+          '<span class="field__suffix">%</span>' +
         '</div>' +
-        '<button type="button" class="mdl-button mdl-js-button mdl-button--icon mini-icon stop-remove" title="' + t('colour.removeStop') + '" aria-label="' + t('colour.removeStop') + '"' + (canRemove ? '' : ' disabled') + '><span class="material-symbols-rounded" aria-hidden="true">remove</span></button>';
+        '<div class="colour-field">' +
+          '<label class="swatch"><input type="color" class="color-swatch stop-swatch" value="' + stop.color + '" aria-label="' + t('colour.picker', { name: t('colour.stopName', { n: i + 1 }) }) + '"></label>' +
+          '<div class="field field--dense">' +
+            '<input class="field__input stop-hex" type="text" placeholder=" " autocomplete="off" spellcheck="false" id="hex-' + stop.id + '" value="' + stop.color + '">' +
+            '<label class="field__label" for="hex-' + stop.id + '">' + t('colour.colour') + '</label>' +
+            '<span class="field__error">' + t('colour.error') + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="mdl-button mdl-js-button mdl-button--icon icon-btn stop-remove" title="' + t('colour.removeStop') + '" aria-label="' + t('colour.removeStop') + '"' + (canRemove ? '' : ' disabled') + '><span class="material-symbols-rounded" aria-hidden="true">delete</span></button>';
       stopList.appendChild(row);
     });
   }

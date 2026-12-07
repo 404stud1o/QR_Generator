@@ -10,9 +10,9 @@ A styled QR code generator that runs entirely in the browser, hosted on GitHub P
 - **Multi-stop gradients**: a Figma-style gradient editor. Click the bar to add colours, drag stops to move them, or type exact positions in %. Add as many colours as you like.
 - **Logo**: upload or drag in a square or circular logo. It is kept in memory only and is never uploaded or saved. Error correction is raised automatically while a logo is in place so the code still scans.
 - **Downloads**: PNG (128 to 4096 px, transparency supported), JPG, SVG and EPS (PostScript Level 3, vector, with gradients and the logo embedded).
-- **Languages**: British English (en-GB) and Traditional Chinese, Hong Kong (zh-HK), chosen from the dropdown in the top bar. English uses Outfit; Chinese uses Zev Hei TC with Noto Sans HK as a fallback.
+- **Languages**: British English (en-GB) and Traditional Chinese, Hong Kong (zh-HK), switchable from the app bar. English uses Outfit; Chinese uses Zev Hei TC with Noto Sans HK as a fallback.
 - **Theme**: follows the system light / dark setting, with a toggle in the app bar.
-- **Layout**: an editor with the QR on a canvas and a properties panel on wide screens, and a single scrolling column on mobile.
+- Responsive layout for desktop, tablet and mobile.
 
 ## Project structure
 
@@ -20,7 +20,7 @@ A styled QR code generator that runs entirely in the browser, hosted on GitHub P
 index.html
 assets/
   logo_v2_1x1_circled.png    favicon and footer logo
-  css/style.css              editor layout, theming and responsive layout
+  css/style.css              Material 3 styling, theming and responsive layout
   js/theme.js                light / dark toggle
   js/i18n.js                 en-GB and zh-HK strings and font loading
   js/app.js                  UI wiring, gradient editor and downloads
