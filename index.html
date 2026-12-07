@@ -29,12 +29,12 @@
   <link rel="stylesheet" href="assets/css/style.css?v=8ad5bf17">
 
   <script src="assets/js/theme.js?v=56389904"></script>
-  <script src="assets/js/i18n.js?v=b20b78f8"></script>
+  <script src="assets/js/i18n.js?v=6380af93"></script>
   <script defer src="https://code.getmdl.io/1.3.0/material.min.js"></script>
   <script defer src="assets/js/vendor/qrcode.js?v=fbb6b69b"></script>
   <script defer src="assets/js/color-picker.js?v=ad734300"></script>
-  <script defer src="assets/js/qr-render.js?v=43fe22ed"></script>
-  <script defer src="assets/js/app.js?v=d9e5c506"></script>
+  <script defer src="assets/js/qr-render.js?v=1eccc478"></script>
+  <script defer src="assets/js/app.js?v=adbe6824"></script>
 </head>
 <body>
 
@@ -177,6 +177,11 @@
             </div>
           </fieldset>
         </div>
+        <div class="slider" id="qrSizeRow">
+          <label for="qrSize" data-i18n="style.size">QR Code Size</label>
+          <input type="range" id="qrSize" min="10" max="100" step="1" value="80">
+          <output id="qrSizeValue" for="qrSize">80%</output>
+        </div>
       </section>
 
       <!-- Colours -->
@@ -301,7 +306,7 @@
 
         <div class="slider" id="logoSizeRow">
           <label for="logoSize" data-i18n="logo.size">Size</label>
-          <input type="range" id="logoSize" min="12" max="30" step="1" value="22" disabled>
+          <input type="range" id="logoSize" min="10" max="30" step="1" value="22" disabled>
           <output id="logoSizeValue" for="logoSize">22%</output>
         </div>
         <p class="hint"><span class="material-symbols-rounded" aria-hidden="true">shield_lock</span><span data-i18n="logo.privacy"></span></p>

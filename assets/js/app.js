@@ -28,6 +28,7 @@
     gradAngle: 45,
     stops: [makeStop('#1565c0', 0), makeStop('#2e7d32', 100)],
     selectedStop: null,
+    qrScale: 0.8,
     logoShape: 'square',
     logoSize: 0.22,
     format: 'png',
@@ -131,7 +132,8 @@
       }),
       logo: !!state.logoCanvas,
       logoShape: state.logoShape,
-      logoSize: state.logoSize
+      logoSize: state.logoSize,
+      qrScale: state.qrScale
     };
   }
 
@@ -696,6 +698,13 @@
     scheduleRender();
   });
 
+  $('qrSize').addEventListener('input', function (e) {
+    state.qrScale = Number(e.target.value) / 100;
+    $('qrSizeValue').textContent = e.target.value + '%';
+    paintRange(e.target);
+    scheduleRender();
+  });
+
   $('logoSize').addEventListener('input', function (e) {
     state.logoSize = Number(e.target.value) / 100;
     $('logoSizeValue').textContent = e.target.value + '%';
@@ -1040,6 +1049,7 @@
   I18N.apply();
   paintRange($('gradAngle'));
   paintRange($('logoSize'));
+  paintRange($('qrSize'));
   refreshGradient();
   syncPanels();
   syncLanguageUI();

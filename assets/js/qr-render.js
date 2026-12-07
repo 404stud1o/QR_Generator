@@ -2,12 +2,13 @@
  * QR geometry and exporters.
  * One shape model drives the live SVG preview, the PNG / JPG canvas export,
  * the SVG export and the EPS export, so every format looks identical.
- * All coordinates are in QR modules; the quiet zone is QUIET modules wide.
+ * All coordinates are in QR modules. The space around the code (quiet zone) comes from the
+ * QR Code Size setting: at 100% the code fills the image, at 10% it takes a tenth of the width.
  */
 (function (global) {
   'use strict';
 
-  const QUIET = 4;
+  const DEFAULT_SCALE = 0.8;
   const KAPPA = 0.5522847498;
   const DOT_RADIUS = 0.45;
   const EPS_SIZE = 360;
@@ -96,8 +97,8 @@
 
   // Geometry
 
-  function gradientSpec(opts, n) {
-    const c = QUIET + n / 2;
+  function gradientSpec(opts, n, quiet) {
+    const c = quiet + n / 2;
     const half = n / 2;
     const stops = opts.gradStops.slice().sort(function (a, b) {
       return a.offset - b.offset;
@@ -122,6 +123,8 @@
   function build(model, opts) {
     const n = model.n;
     const dark = model.dark;
+    const scale = Math.min(1, Math.max(0.1, opts.qrScale || DEFAULT_SCALE));
+    const QUIET = (n / scale - n) / 2;
     const size = n + 2 * QUIET;
 
     const inFinder = function (r, c) {
@@ -208,7 +211,7 @@
 
     let paints;
     if (opts.colorMode === 'gradient') {
-      const g = gradientSpec(opts, n);
+      const g = gradientSpec(opts, n, QUIET);
       paints = { dots: g, border: g, centre: g };
     } else {
       paints = {

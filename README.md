@@ -5,7 +5,7 @@ A styled QR code generator that runs entirely in the browser, hosted on GitHub P
 ## Features
 
 - **Live link editing**: the QR code regenerates as you type, and your style, colour and logo settings stay as they are.
-- **Styles**: three dot styles (square, dots, rounded), square or rounded-square marker borders, and square or circle marker centres.
+- **Styles**: three dot styles (square, dots, rounded), square or rounded-square marker borders, square or circle marker centres, and a QR code size slider (10% to 100% of the image).
 - **Colours**: hex / RGB colour pickers, a background colour or a transparent background, and either separate colours for the dots, marker borders and marker centres, or one linear / radial gradient across the whole code.
 - **Multi-stop gradients**: a Figma-style gradient editor. Click the bar to add colours, drag stops to move them, or type exact positions in %. Add as many colours as you like.
 - **Logo**: upload or drag in a square or circular logo. It is kept in memory only and is never uploaded or saved. Error correction is raised automatically while a logo is in place so the code still scans.
