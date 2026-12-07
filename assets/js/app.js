@@ -177,8 +177,8 @@
       return;
     }
     meta.innerHTML =
-      '<span class="chip">' + t('meta.version', { version: (lastModel.n - 17) / 4 }) + '</span>' +
-      '<span class="chip">' + t('meta.grid', { n: lastModel.n }) + '</span>';
+      '<span>' + t('meta.version', { version: (lastModel.n - 17) / 4 }) + '</span>' +
+      '<span>' + t('meta.grid', { n: lastModel.n }) + '</span>';
   }
 
   function scheduleRender() {
@@ -357,20 +357,15 @@
       row.setAttribute('role', 'group');
       row.setAttribute('aria-label', t('colour.stopName', { n: i + 1 }));
       row.innerHTML =
-        '<div class="field field--dense field--suffix">' +
-          '<input class="field__input stop-pos" type="number" inputmode="decimal" min="0" max="100" step="1" placeholder=" " id="pos-' + stop.id + '" value="' + Math.round(stop.pos * 10) / 10 + '">' +
-          '<label class="field__label" for="pos-' + stop.id + '">' + t('colour.position') + '</label>' +
-          '<span class="field__suffix">%</span>' +
+        '<label class="num-input">' +
+          '<input class="stop-pos" type="number" inputmode="decimal" min="0" max="100" step="1" id="pos-' + stop.id + '" value="' + Math.round(stop.pos * 10) / 10 + '" aria-label="' + t('colour.position') + '">' +
+          '<span aria-hidden="true">%</span>' +
+        '</label>' +
+        '<div class="colour-input">' +
+          '<label class="colour-input__swatch"><input type="color" class="color-swatch stop-swatch" value="' + stop.color + '" aria-label="' + t('colour.picker', { name: t('colour.stopName', { n: i + 1 }) }) + '"></label>' +
+          '<input class="colour-input__hex stop-hex" type="text" autocomplete="off" spellcheck="false" id="hex-' + stop.id + '" value="' + stop.color + '" aria-label="' + t('colour.colour') + '">' +
         '</div>' +
-        '<div class="colour-field">' +
-          '<label class="swatch"><input type="color" class="color-swatch stop-swatch" value="' + stop.color + '" aria-label="' + t('colour.picker', { name: t('colour.stopName', { n: i + 1 }) }) + '"></label>' +
-          '<div class="field field--dense">' +
-            '<input class="field__input stop-hex" type="text" placeholder=" " autocomplete="off" spellcheck="false" id="hex-' + stop.id + '" value="' + stop.color + '">' +
-            '<label class="field__label" for="hex-' + stop.id + '">' + t('colour.colour') + '</label>' +
-            '<span class="field__error">' + t('colour.error') + '</span>' +
-          '</div>' +
-        '</div>' +
-        '<button type="button" class="mdl-button mdl-js-button mdl-button--icon icon-btn stop-remove" title="' + t('colour.removeStop') + '" aria-label="' + t('colour.removeStop') + '"' + (canRemove ? '' : ' disabled') + '><span class="material-symbols-rounded" aria-hidden="true">delete</span></button>';
+        '<button type="button" class="mdl-button mdl-js-button mdl-button--icon mini-icon stop-remove" title="' + t('colour.removeStop') + '" aria-label="' + t('colour.removeStop') + '"' + (canRemove ? '' : ' disabled') + '><span class="material-symbols-rounded" aria-hidden="true">remove</span></button>';
       stopList.appendChild(row);
     });
   }
@@ -803,13 +798,8 @@
 
   // Language
 
-  const LANG_NAMES = { 'en-GB': 'English (UK)', 'zh-HK': '繁體中文（香港）' };
-
   function syncLanguageUI() {
-    $('langLabel').textContent = LANG_NAMES[I18N.lang];
-    document.querySelectorAll('.mdl-menu__item[data-lang]').forEach(function (item) {
-      item.classList.toggle('is-current', item.dataset.lang === I18N.lang);
-    });
+    $('langSelect').value = I18N.lang;
     if (messageKey) {
       previewMessageText.textContent = t(messageKey);
     }
@@ -822,10 +812,8 @@
     buildHandles();
   }
 
-  document.querySelectorAll('.mdl-menu__item[data-lang]').forEach(function (item) {
-    item.addEventListener('click', function () {
-      I18N.set(item.dataset.lang);
-    });
+  $('langSelect').addEventListener('change', function (e) {
+    I18N.set(e.target.value);
   });
   I18N.onChange(syncLanguageUI);
 
