@@ -282,7 +282,7 @@
   function setColorField(key, hex, fromPicker) {
     state[key] = hex;
     const text = $(key);
-    text.value = hex;
+    text.value = hex.toUpperCase();
     text.parentElement.classList.remove('is-invalid');
     const swatch = document.querySelector('.color-swatch[data-for="' + key + '"]');
     if (swatch) {
@@ -413,7 +413,7 @@
         '<div class="colour-field">' +
           '<button type="button" class="swatch color-swatch stop-swatch" aria-haspopup="dialog" aria-expanded="false" style="--swatch: ' + stop.color + '" data-value="' + stop.color + '" aria-label="' + ta('colour.picker', { name: ta('colour.stopName', { n: i + 1 }) }) + '"></button>' +
           '<div class="field field--dense">' +
-            '<input class="field__input stop-hex" type="text" placeholder=" " autocomplete="off" spellcheck="false" id="hex-' + stop.id + '" value="' + stop.color + '">' +
+            '<input class="field__input stop-hex hex-field" type="text" placeholder=" " autocomplete="off" spellcheck="false" id="hex-' + stop.id + '" value="' + stop.color.toUpperCase() + '">' +
             '<label class="field__label" for="hex-' + stop.id + '">' + t('colour.colour') + '</label>' +
             '<span class="field__error">' + t('colour.error') + '</span>' +
           '</div>' +
@@ -614,7 +614,7 @@
           stop.color = hex;
           setSwatch(sw, hex);
           const hexInput = row.querySelector('.stop-hex');
-          hexInput.value = hex;
+          hexInput.value = hex.toUpperCase();
           hexInput.parentElement.classList.remove('is-invalid');
           updateHandle(stop);
           updateBar();
