@@ -5,29 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Free QR code generator with custom dot and marker styles, colours, gradients and logos. Download as PNG, JPG, SVG or EPS. Everything runs in your browser.">
-  <meta name="theme-color" content="#f9f9ff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fff8f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#19120b" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="QR Code Generator | 404 Studio">
   <meta property="og:description" content="Styled QR codes with colours, gradients and logos. PNG, JPG, SVG and EPS downloads.">
   <meta property="og:type" content="website">
   <title>QR Code Generator | 404 Studio</title>
 
   <link rel="icon" type="image/png" href="assets/logo_v2_1x1_circled.png">
-  <link rel="apple-touch-icon" href="assets/logo_v2_1x1_circled.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="QR Generator">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&family=Roboto:wght@400;500;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block">
   <link rel="stylesheet" href="https://code.getmdl.io/1.3.0/material.blue_grey-orange.min.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=ae004cef">
+  <link rel="stylesheet" href="assets/css/style.css?v=46c4d352">
 
   <script src="assets/js/theme.js?v=56389904"></script>
-  <script src="assets/js/i18n.js?v=2d052f49"></script>
+  <script src="assets/js/i18n.js?v=9aa89755"></script>
   <script defer src="https://code.getmdl.io/1.3.0/material.min.js"></script>
   <script defer src="assets/js/vendor/qrcode.js?v=fbb6b69b"></script>
+  <script defer src="assets/js/color-picker.js?v=7a217f32"></script>
   <script defer src="assets/js/qr-render.js?v=43fe22ed"></script>
-  <script defer src="assets/js/app.js?v=42f88d62"></script>
+  <script defer src="assets/js/app.js?v=8c2540cd"></script>
 </head>
 <body>
 
@@ -37,21 +44,25 @@
       <span class="brand__logo protected-logo" role="img" data-i18n-attr="aria-label:footer.logoAlt" aria-label="404 Studio logo"></span>
       <span class="brand__text">
         <span class="brand__title" data-i18n="header.title">QR Code Generator</span>
-        <span class="brand__sub">404 Studio</span>
       </span>
     </a>
     <div class="app-bar__actions">
-      <span class="privacy-chip"><span class="material-symbols-rounded" aria-hidden="true">lock</span><span data-i18n="header.note">Runs entirely in your browser</span></span>
-      <label class="lang-select" data-i18n-attr="title:lang.menu">
-        <img class="lang-select__flag lang-select__flag--en" src="assets/flags/gb.svg" alt="" width="20" height="20">
-        <img class="lang-select__flag lang-select__flag--zh" src="assets/flags/hk.svg" alt="" width="20" height="20">
-        <select id="langSelect" data-i18n-attr="aria-label:lang.menu">
-          <option value="en-GB" lang="en-GB">English (UK)</option>
-          <option value="zh-HK" lang="zh-HK">繁體中文（香港）</option>
-        </select>
-        <span class="lang-select__short" aria-hidden="true" data-i18n="lang.short">EN</span>
-        <span class="material-symbols-rounded lang-select__caret" aria-hidden="true">arrow_drop_down</span>
-      </label>
+      <span class="privacy-chip"><span class="material-symbols-rounded" aria-hidden="true">lock</span><span data-i18n="header.note">Runs Entirely in Your Browser</span></span>
+      <div class="lang-menu" id="langMenu">
+        <button type="button" class="lang-select" id="langButton" aria-haspopup="listbox" aria-expanded="false" aria-controls="langList" data-i18n-attr="title:lang.menu">
+          <img class="lang-select__flag lang-select__flag--en" src="assets/flags/gb.svg" alt="" width="20" height="20">
+          <img class="lang-select__flag lang-select__flag--zh" src="assets/flags/hk.svg" alt="" width="20" height="20">
+          <img class="lang-select__flag lang-select__flag--ja" src="assets/flags/jp.svg" alt="" width="20" height="20">
+          <span class="lang-select__label" id="langLabel">English (UK)</span>
+          <span class="lang-select__short" aria-hidden="true" data-i18n="lang.short">EN</span>
+          <span class="material-symbols-rounded lang-select__caret" aria-hidden="true">arrow_drop_down</span>
+        </button>
+        <ul class="lang-list" id="langList" role="listbox" tabindex="-1" data-i18n-attr="aria-label:lang.menu" hidden>
+          <li class="lang-list__item" role="option" data-lang="en-GB" lang="en-GB" aria-selected="false"><img src="assets/flags/gb.svg" alt="" width="20" height="20"><span>English (UK)</span><span class="material-symbols-rounded lang-list__check" aria-hidden="true">check</span></li>
+          <li class="lang-list__item" role="option" data-lang="zh-HK" lang="zh-HK" aria-selected="false"><img src="assets/flags/hk.svg" alt="" width="20" height="20"><span>繁體中文（香港）</span><span class="material-symbols-rounded lang-list__check" aria-hidden="true">check</span></li>
+          <li class="lang-list__item" role="option" data-lang="ja-JP" lang="ja-JP" aria-selected="false"><img src="assets/flags/jp.svg" alt="" width="20" height="20"><span>日本語</span><span class="material-symbols-rounded lang-list__check" aria-hidden="true">check</span></li>
+        </ul>
+      </div>
       <button type="button" role="switch" class="theme-toggle" id="themeButton" aria-checked="false" data-i18n-attr="aria-label:theme.label">
         <span class="theme-toggle__track" aria-hidden="true"></span>
         <span class="theme-toggle__thumb" aria-hidden="true">
@@ -104,7 +115,7 @@
                 <option value="2048" data-i18n-px="2048">2048 × 2048 px</option>
                 <option value="4096" data-i18n-px="4096">4096 × 4096 px</option>
               </select>
-              <label class="field__label field__label--fixed" for="exportSize" data-i18n="download.size">Image size</label>
+              <label class="field__label field__label--fixed" for="exportSize" data-i18n="download.size">Image Size</label>
               <span class="material-symbols-rounded field__trailing-icon" aria-hidden="true">expand_more</span>
             </div>
             <button class="mdl-button mdl-js-button mdl-js-ripple-effect btn btn-filled download-button" id="downloadButton">
@@ -130,8 +141,8 @@
         </div>
         <div class="field field--with-trailing">
           <input class="field__input" type="text" inputmode="url" id="url" value="https://404stud1o.github.io/QR_Generator/" placeholder=" " autocomplete="off" spellcheck="false">
-          <label class="field__label" for="url" data-i18n="link.label">URL or text</label>
-          <button class="mdl-button mdl-js-button mdl-button--icon field__trailing" id="clearUrl" data-i18n-attr="title:link.clear;aria-label:link.clear"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>
+          <label class="field__label" for="url" data-i18n="link.label">URL or Text</label>
+          <button type="button" class="mdl-button mdl-js-button mdl-js-ripple-effect field__trailing clear-btn" id="clearUrl" data-i18n-attr="title:link.clear;aria-label:link.clear"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>
         </div>
         <p class="hint"><span data-i18n="link.hint"></span></p>
       </section>
@@ -152,14 +163,14 @@
         </fieldset>
         <div class="group-pair">
           <fieldset class="group">
-            <legend data-i18n="style.border">Marker border</legend>
+            <legend data-i18n="style.border">Marker Border</legend>
             <div class="tiles">
               <label class="tile"><input type="radio" name="borderStyle" value="square" checked><span class="tile__check material-symbols-rounded" aria-hidden="true">check</span><span class="tile__art" data-kind="borderStyle" data-value="square"></span><span class="tile__label" data-i18n="shape.square">Square</span></label>
-              <label class="tile"><input type="radio" name="borderStyle" value="rounded"><span class="tile__check material-symbols-rounded" aria-hidden="true">check</span><span class="tile__art" data-kind="borderStyle" data-value="rounded"></span><span class="tile__label" data-i18n="shape.roundedSquare">Rounded square</span></label>
+              <label class="tile"><input type="radio" name="borderStyle" value="rounded"><span class="tile__check material-symbols-rounded" aria-hidden="true">check</span><span class="tile__art" data-kind="borderStyle" data-value="rounded"></span><span class="tile__label" data-i18n="shape.roundedSquare">Rounded Square</span></label>
             </div>
           </fieldset>
           <fieldset class="group">
-            <legend data-i18n="style.centre">Marker centre</legend>
+            <legend data-i18n="style.centre">Marker Centre</legend>
             <div class="tiles">
               <label class="tile"><input type="radio" name="centreStyle" value="square" checked><span class="tile__check material-symbols-rounded" aria-hidden="true">check</span><span class="tile__art" data-kind="centreStyle" data-value="square"></span><span class="tile__label" data-i18n="shape.square">Square</span></label>
               <label class="tile"><input type="radio" name="centreStyle" value="circle"><span class="tile__check material-symbols-rounded" aria-hidden="true">check</span><span class="tile__art" data-kind="centreStyle" data-value="circle"></span><span class="tile__label" data-i18n="shape.circle">Circle</span></label>
@@ -179,31 +190,31 @@
           <legend data-i18n="colour.background">Background</legend>
           <div class="colour-row">
             <div class="colour-field" id="bgField">
-              <label class="swatch"><input type="color" class="color-swatch" data-for="bgColor" data-name="colour.background" value="#ffffff"></label>
+              <button type="button" class="swatch color-swatch" data-for="bgColor" data-name="colour.background" aria-haspopup="dialog" aria-expanded="false" style="--swatch: #ffffff"></button>
               <div class="field field--dense">
                 <input class="field__input" type="text" id="bgColor" value="#ffffff" placeholder=" " autocomplete="off" spellcheck="false">
-                <label class="field__label" for="bgColor" data-i18n="colour.backgroundLabel">Background (hex or RGB)</label>
+                <label class="field__label" for="bgColor" data-i18n="colour.backgroundLabel">Background (Hex or RGB)</label>
                 <span class="field__error" data-i18n="colour.error"></span>
               </div>
             </div>
             <label class="switch">
               <input type="checkbox" id="bgTransparent" role="switch">
               <span class="switch__track"><span class="switch__thumb"><span class="material-symbols-rounded" aria-hidden="true">check</span></span></span>
-              <span class="switch__label" data-i18n="colour.transparent">Transparent background</span>
+              <span class="switch__label" data-i18n="colour.transparent">Transparent Background</span>
             </label>
           </div>
         </fieldset>
 
         <fieldset class="group">
-          <legend data-i18n="colour.qr">QR code colour</legend>
+          <legend data-i18n="colour.qr">QR Code Colour</legend>
           <div class="segmented" role="radiogroup">
-            <label class="segment"><input type="radio" name="colorMode" value="solid" checked><span class="material-symbols-rounded segment__check" aria-hidden="true">check</span><span data-i18n="colour.separate">Separate colours</span></label>
+            <label class="segment"><input type="radio" name="colorMode" value="solid" checked><span class="material-symbols-rounded segment__check" aria-hidden="true">check</span><span data-i18n="colour.separate">Separate Colours</span></label>
             <label class="segment"><input type="radio" name="colorMode" value="gradient"><span class="material-symbols-rounded segment__check" aria-hidden="true">check</span><span data-i18n="colour.gradient">Gradient</span></label>
           </div>
 
           <div class="mode-panel colour-grid" id="solidPanel">
             <div class="colour-field">
-              <label class="swatch"><input type="color" class="color-swatch" data-for="dotColor" data-name="colour.dots" value="#000000"></label>
+              <button type="button" class="swatch color-swatch" data-for="dotColor" data-name="colour.dots" aria-haspopup="dialog" aria-expanded="false" style="--swatch: #000000"></button>
               <div class="field field--dense">
                 <input class="field__input" type="text" id="dotColor" value="#000000" placeholder=" " autocomplete="off" spellcheck="false">
                 <label class="field__label" for="dotColor" data-i18n="colour.dots">Dots</label>
@@ -211,18 +222,18 @@
               </div>
             </div>
             <div class="colour-field">
-              <label class="swatch"><input type="color" class="color-swatch" data-for="borderColor" data-name="colour.border" value="#000000"></label>
+              <button type="button" class="swatch color-swatch" data-for="borderColor" data-name="colour.border" aria-haspopup="dialog" aria-expanded="false" style="--swatch: #000000"></button>
               <div class="field field--dense">
                 <input class="field__input" type="text" id="borderColor" value="#000000" placeholder=" " autocomplete="off" spellcheck="false">
-                <label class="field__label" for="borderColor" data-i18n="colour.border">Marker border</label>
+                <label class="field__label" for="borderColor" data-i18n="colour.border">Marker Border</label>
                 <span class="field__error" data-i18n="colour.error"></span>
               </div>
             </div>
             <div class="colour-field">
-              <label class="swatch"><input type="color" class="color-swatch" data-for="centreColor" data-name="colour.centre" value="#000000"></label>
+              <button type="button" class="swatch color-swatch" data-for="centreColor" data-name="colour.centre" aria-haspopup="dialog" aria-expanded="false" style="--swatch: #000000"></button>
               <div class="field field--dense">
                 <input class="field__input" type="text" id="centreColor" value="#000000" placeholder=" " autocomplete="off" spellcheck="false">
-                <label class="field__label" for="centreColor" data-i18n="colour.centre">Marker centre</label>
+                <label class="field__label" for="centreColor" data-i18n="colour.centre">Marker Centre</label>
                 <span class="field__error" data-i18n="colour.error"></span>
               </div>
             </div>
@@ -245,8 +256,8 @@
               <p class="hint"><span class="material-symbols-rounded" aria-hidden="true">touch_app</span><span data-i18n="colour.stopHint"></span></p>
 
               <div class="stops-head">
-                <span class="stops-head__title" data-i18n="colour.stops">Colour stops</span>
-                <button class="mdl-button mdl-js-button mdl-button--icon mdl-js-ripple-effect icon-btn icon-btn--tonal" id="addStop" data-i18n-attr="title:colour.addStop;aria-label:colour.addStop"><span class="material-symbols-rounded" aria-hidden="true">add</span></button>
+                <span class="stops-head__title" data-i18n="colour.stops">Colour Stops</span>
+                <button type="button" class="mdl-button mdl-js-button mdl-js-ripple-effect clear-btn round-btn" id="addStop" data-i18n-attr="title:colour.addStop;aria-label:colour.addStop"><span class="material-symbols-rounded" aria-hidden="true">add</span></button>
               </div>
               <div class="stop-list" id="stopList"></div>
             </div>
@@ -268,7 +279,7 @@
           <h2 id="logoHeading" data-i18n="logo.heading">Logo</h2>
         </div>
         <fieldset class="group">
-          <legend data-i18n="logo.shape">Logo shape</legend>
+          <legend data-i18n="logo.shape">Logo Shape</legend>
           <div class="tiles">
             <label class="tile"><input type="radio" name="logoShape" value="square" checked><span class="tile__check material-symbols-rounded" aria-hidden="true">check</span><span class="tile__art" data-kind="logoShape" data-value="square"></span><span class="tile__label" data-i18n="shape.square">Square</span></label>
             <label class="tile"><input type="radio" name="logoShape" value="circle"><span class="tile__check material-symbols-rounded" aria-hidden="true">check</span><span class="tile__art" data-kind="logoShape" data-value="circle"></span><span class="tile__label" data-i18n="shape.circle">Circle</span></label>
@@ -278,7 +289,7 @@
         <div class="dropzone" id="dropzone">
           <div class="dropzone__thumb" id="logoThumb" aria-hidden="true"><span class="material-symbols-rounded">add_photo_alternate</span></div>
           <div class="dropzone__text">
-            <span class="dropzone__title" data-i18n="logo.drop">Drop an image here, or choose a file</span>
+            <span class="dropzone__title" data-i18n="logo.drop">Drop an Image Here, or Choose a File</span>
             <span class="dropzone__sub" data-i18n="logo.formats">PNG, JPG, WebP, GIF or SVG</span>
           </div>
           <div class="dropzone__actions">

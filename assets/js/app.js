@@ -210,6 +210,35 @@
     }, 4000);
   }
 
+  // iPhone and iPad: save through the share sheet, which works in Safari and in the installed app
+  const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  function canvasBlob(canvas, type, quality) {
+    // Synchronous, so the share sheet still counts as part of the tap
+    const parts = canvas.toDataURL(type, quality).split(',');
+    const bin = atob(parts[1]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: type });
+  }
+
+  function saveFile(blob, name) {
+    if (IS_IOS && navigator.canShare && typeof File === 'function') {
+      const file = new File([blob], name, { type: blob.type });
+      if (navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file] }).catch(function (err) {
+          if (err && err.name !== 'AbortError') {
+            saveBlob(blob, name);
+          }
+        });
+        return;
+      }
+    }
+    saveBlob(blob, name);
+  }
+
   function download() {
     if (!geometry) {
       return;
@@ -218,17 +247,13 @@
     const px = parseInt($('exportSize').value, 10);
     const base = 'qr-code';
     if (format === 'svg') {
-      saveBlob(new Blob([QRRender.toSVG(geometry, px, state.logoDataURL)], { type: 'image/svg+xml' }), base + '.svg');
+      saveFile(new Blob([QRRender.toSVG(geometry, px, state.logoDataURL)], { type: 'image/svg+xml' }), base + '.svg');
     } else if (format === 'eps') {
-      saveBlob(new Blob([QRRender.toEPS(geometry, state.logoRaster)], { type: 'application/postscript' }), base + '.eps');
+      saveFile(new Blob([QRRender.toEPS(geometry, state.logoRaster)], { type: 'application/postscript' }), base + '.eps');
     } else if (format === 'png') {
-      QRRender.toCanvas(geometry, px, state.logoCanvas, null).toBlob(function (blob) {
-        saveBlob(blob, base + '.png');
-      }, 'image/png');
+      saveFile(canvasBlob(QRRender.toCanvas(geometry, px, state.logoCanvas, null), 'image/png'), base + '.png');
     } else {
-      QRRender.toCanvas(geometry, px, state.logoCanvas, '#ffffff').toBlob(function (blob) {
-        saveBlob(blob, base + '.jpg');
-      }, 'image/jpeg', 0.95);
+      saveFile(canvasBlob(QRRender.toCanvas(geometry, px, state.logoCanvas, '#ffffff'), 'image/jpeg', 0.95), base + '.jpg');
     }
   }
 
@@ -243,30 +268,44 @@
 
   // Fixed colour fields (background, dots, markers)
 
-  function setColorField(key, hex) {
+  function setSwatch(el, hex) {
+    el.style.setProperty('--swatch', hex);
+    el.dataset.value = hex;
+  }
+
+  function setColorField(key, hex, fromPicker) {
     state[key] = hex;
     const text = $(key);
     text.value = hex;
     text.parentElement.classList.remove('is-invalid');
     const swatch = document.querySelector('.color-swatch[data-for="' + key + '"]');
     if (swatch) {
-      swatch.value = hex;
+      setSwatch(swatch, hex);
+      if (!fromPicker) {
+        ColorPicker.sync(swatch, hex);
+      }
     }
   }
 
   document.querySelectorAll('.color-swatch[data-for]').forEach(function (swatch) {
     const key = swatch.dataset.for;
     const text = $(key);
-    swatch.addEventListener('input', function () {
-      setColorField(key, swatch.value.toLowerCase());
-      scheduleRender();
+    swatch.addEventListener('click', function () {
+      ColorPicker.open(swatch, state[key], {
+        title: t(swatch.dataset.name),
+        onChange: function (hex) {
+          setColorField(key, hex, true);
+          scheduleRender();
+        }
+      });
     });
     text.addEventListener('input', function () {
       const hex = parseColor(text.value);
       text.parentElement.classList.toggle('is-invalid', !hex);
       if (hex) {
         state[key] = hex;
-        swatch.value = hex;
+        setSwatch(swatch, hex);
+        ColorPicker.sync(swatch, hex);
         scheduleRender();
       }
     });
@@ -348,6 +387,9 @@
   }
 
   function buildStopList() {
+    if (ColorPicker.anchoredIn(stopList)) {
+      ColorPicker.close(false);
+    }
     stopList.innerHTML = '';
     const canRemove = state.stops.length > 2;
     sortedStops().forEach(function (stop, i) {
@@ -363,7 +405,7 @@
           '<span class="field__suffix">%</span>' +
         '</div>' +
         '<div class="colour-field">' +
-          '<label class="swatch"><input type="color" class="color-swatch stop-swatch" value="' + stop.color + '" aria-label="' + t('colour.picker', { name: t('colour.stopName', { n: i + 1 }) }) + '"></label>' +
+          '<button type="button" class="swatch color-swatch stop-swatch" aria-haspopup="dialog" aria-expanded="false" style="--swatch: ' + stop.color + '" data-value="' + stop.color + '" aria-label="' + t('colour.picker', { name: t('colour.stopName', { n: i + 1 }) }) + '"></button>' +
           '<div class="field field--dense">' +
             '<input class="field__input stop-hex" type="text" placeholder=" " autocomplete="off" spellcheck="false" id="hex-' + stop.id + '" value="' + stop.color + '">' +
             '<label class="field__label" for="hex-' + stop.id + '">' + t('colour.colour') + '</label>' +
@@ -531,19 +573,13 @@
       e.target.parentElement.classList.toggle('is-invalid', !hex);
       if (hex) {
         stop.color = hex;
-        row.querySelector('.stop-swatch').value = hex;
+        const sw = row.querySelector('.stop-swatch');
+        setSwatch(sw, hex);
+        ColorPicker.sync(sw, hex);
         updateHandle(stop);
         updateBar();
         scheduleRender();
       }
-    } else if (e.target.classList.contains('stop-swatch')) {
-      stop.color = e.target.value.toLowerCase();
-      const hexInput = row.querySelector('.stop-hex');
-      hexInput.value = stop.color;
-      hexInput.parentElement.classList.remove('is-invalid');
-      updateHandle(stop);
-      updateBar();
-      scheduleRender();
     }
   });
 
@@ -562,6 +598,25 @@
   });
 
   stopList.addEventListener('click', function (e) {
+    const sw = e.target.closest('.stop-swatch');
+    if (sw) {
+      const row = sw.closest('.stop-row');
+      const stop = findStop(row.dataset.id);
+      ColorPicker.open(sw, stop.color, {
+        title: row.getAttribute('aria-label'),
+        onChange: function (hex) {
+          stop.color = hex;
+          setSwatch(sw, hex);
+          const hexInput = row.querySelector('.stop-hex');
+          hexInput.value = hex;
+          hexInput.parentElement.classList.remove('is-invalid');
+          updateHandle(stop);
+          updateBar();
+          scheduleRender();
+        }
+      });
+      return;
+    }
     const btn = e.target.closest('.stop-remove');
     if (btn) {
       removeStop(btn.closest('.stop-row').dataset.id);
@@ -808,8 +863,108 @@
 
   // Language
 
+  const LANG_NAMES = { 'en-GB': 'English (UK)', 'zh-HK': '繁體中文（香港）', 'ja-JP': '日本語' };
+  const langButton = $('langButton');
+  const langList = $('langList');
+  const langItems = Array.prototype.slice.call(langList.querySelectorAll('[role="option"]'));
+  let langActive = 0;
+
+  function setActiveLang(index) {
+    langActive = (index + langItems.length) % langItems.length;
+    langItems.forEach(function (item, i) {
+      item.classList.toggle('is-active', i === langActive);
+      item.id = 'lang-opt-' + i;
+    });
+    langList.setAttribute('aria-activedescendant', 'lang-opt-' + langActive);
+  }
+
+  function openLangMenu() {
+    langList.hidden = false;
+    langButton.setAttribute('aria-expanded', 'true');
+    setActiveLang(langItems.findIndex(function (item) {
+      return item.dataset.lang === I18N.lang;
+    }));
+    langList.focus({ preventScroll: true });
+  }
+
+  function closeLangMenu(returnFocus) {
+    if (langList.hidden) {
+      return;
+    }
+    langList.hidden = true;
+    langButton.setAttribute('aria-expanded', 'false');
+    if (returnFocus) {
+      langButton.focus({ preventScroll: true });
+    }
+  }
+
+  function chooseLang(index) {
+    const lang = langItems[index].dataset.lang;
+    closeLangMenu(true);
+    if (lang !== I18N.lang) {
+      I18N.set(lang);
+    }
+  }
+
+  langButton.addEventListener('click', function () {
+    if (langList.hidden) {
+      openLangMenu();
+    } else {
+      closeLangMenu(true);
+    }
+  });
+
+  langButton.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      openLangMenu();
+    }
+  });
+
+  langList.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') {
+      setActiveLang(langActive + 1);
+    } else if (e.key === 'ArrowUp') {
+      setActiveLang(langActive - 1);
+    } else if (e.key === 'Home') {
+      setActiveLang(0);
+    } else if (e.key === 'End') {
+      setActiveLang(langItems.length - 1);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      chooseLang(langActive);
+    } else if (e.key === 'Escape') {
+      closeLangMenu(true);
+    } else if (e.key === 'Tab') {
+      closeLangMenu(false);
+      return;
+    } else {
+      return;
+    }
+    e.preventDefault();
+  });
+
+  langItems.forEach(function (item, i) {
+    item.addEventListener('click', function () {
+      chooseLang(i);
+    });
+    item.addEventListener('pointermove', function () {
+      if (langActive !== i) {
+        setActiveLang(i);
+      }
+    });
+  });
+
+  document.addEventListener('pointerdown', function (e) {
+    if (!$('langMenu').contains(e.target)) {
+      closeLangMenu(false);
+    }
+  });
+
   function syncLanguageUI() {
-    $('langSelect').value = I18N.lang;
+    $('langLabel').textContent = LANG_NAMES[I18N.lang];
+    langItems.forEach(function (item) {
+      item.setAttribute('aria-selected', item.dataset.lang === I18N.lang ? 'true' : 'false');
+    });
     if (messageKey) {
       previewMessageText.textContent = t(messageKey);
     }
@@ -822,9 +977,6 @@
     buildHandles();
   }
 
-  $('langSelect').addEventListener('change', function (e) {
-    I18N.set(e.target.value);
-  });
   I18N.onChange(syncLanguageUI);
 
   // Block right-click and drag on the 404 Studio logo
@@ -843,6 +995,14 @@
   const deployed = new Date(document.lastModified);
   if (!isNaN(deployed) && deployed.getFullYear() >= 2026) {
     $('footerYear').textContent = deployed.getFullYear();
+  }
+
+  // Installable web app: offline copy through the service worker
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(function (err) {
+      console.warn('Service worker not registered', err);
+    });
   }
 
   // Start
